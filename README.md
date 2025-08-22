@@ -28,16 +28,17 @@ Hier sind einige Screenshots der App, die die wichtigsten Ansichten zeigen:
 - [ ] Hinzufügen und Entfernen von Spielen zu einer persönlichen Watchlist
 - [ ] Anzeige von News und Artikeln rund um die Indie-Szene
 - [ ] Push-Notifications, wenn ein Spiel auf der Watchlist veröffentlicht wird
+- [ ] Cache Integrieren sodass nicht immer erst die API gerufen werden muss
 
 ---
 
 ## ⚙️ Technischer Aufbau
 
 ### Projektaufbau
-Die App ist nach der **MVVM (Model-View-ViewModel)** Architektur aufgebaut, um eine klare Trennung zwischen der Benutzeroberfläche (Views), der Geschäftslogik (ViewModels) und den Daten (Models) zu gewährleisten.
+Die App ist nach der **MVVM (Model-View-ViewModel)** Architektur aufgebaut, um eine klare Trennung zwischen der Benutzeroberfläche (Views), den Funktionen (ViewModels) und den Daten (Models) zu gewährleisten.
 
 - **Repository Pattern**: Abstraktion der Datenquellen (Netzwerk oder lokale DB)
-- **Dependency Injection**: Mit **Koin** für saubere Verwaltung und bessere Testbarkeit
+- **Dependency Injection**: Mit **Koin** für saubere Verwaltung und bessere Testbarkeit, damit wir ViewModels injizieren können.
 - **Navigation**: Mit der **Jetpack Navigation Component** umgesetzt
 
 ### Datenspeicherung
