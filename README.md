@@ -44,7 +44,7 @@ Die App ist nach der **MVVM (Model-View-ViewModel)** Architektur aufgebaut, um e
 Die persönliche Watchlist des Nutzers wird in **Firestore** gespeichert und in den Cache geladen sodass die Watchlist auch Offline verfügbar ist.
 
 ### API Calls
-Alle Spieldaten (Informationen, Bilder, Trailer etc.) werden von der **[RAWG.io API](https://rawg.io/apidocs)** bezogen.
+Alle Spieldaten (Informationen, Bilder, Trailer etc.) werden von der **[RAWG.io API](https://api.rawg.io/docs/)** bezogen.
 
 - **Retrofit** für Netzwerk-Anfragen
 - **Moshi** für JSON-Parsing
