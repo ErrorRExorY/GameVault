@@ -22,9 +22,9 @@ Hier sind einige Screenshots der App, die die wichtigsten Ansichten zeigen:
 ---
 
 ## ✨ Features
-- [ ] Durchsuchen von Listen mit neuen und beliebten Indie-Spielen
-- [ ] Suchfunktion mit Filtern (z.B. nach Genre, Plattform)
-- [ ] Detailansicht für jedes Spiel mit Beschreibung, Screenshots, Trailern und Release-Datum
+- [x] Durchsuchen von Listen mit neuen und beliebten Spielen
+- [x] Suchfunktion mit Filtern (z.B. nach Genre, Plattform)
+- [x] Detailansicht für jedes Spiel mit Beschreibung, Screenshots, Trailern und Release-Datum
 - [ ] Hinzufügen und Entfernen von Spielen zu einer persönlichen Watchlist
 - [ ] Anzeige von News und Artikeln rund um die Indie-Szene
 - [ ] Push-Notifications, wenn ein Spiel auf der Watchlist veröffentlicht wird
