@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "895186060844",
+    "project_id": "gamevault-syntax",
+    "storage_bucket": "gamevault-syntax.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:895186060844:android:1d76d202ba01cc2ae67389",
+        "android_client_info": {
+          "package_name": "de.exory.gamevault",
+          "certificate_hash": "3d:e0:57:84:ae:54:53:43:98:60:26:43:0e:0e:61:28:3b:af:90:f5"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAhu_LqkL1sfKgiPKU_L1qhfX1KDeWHDgE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

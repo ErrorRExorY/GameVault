@@ -1,0 +1,222 @@
+package de.exory.gamevault.ui
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.*
+import de.exory.gamevault.ui.navigation.*
+import de.exory.gamevault.ui.screen.*
+import de.exory.gamevault.ui.viewmodel.HomeViewModel
+import de.exory.gamevault.ui.viewmodel.OnboardingViewModel
+import de.exory.gamevault.ui.viewmodel.UserViewModel
+import org.koin.androidx.compose.koinViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AppStart() {
+    val userViewModel: UserViewModel = koinViewModel()
+    val onboardingViewModel: OnboardingViewModel = koinViewModel()
+    val homeViewModel: HomeViewModel = koinViewModel()
+    val navController = rememberNavController()
+    val currentBackStack by navController.currentBackStackEntryAsState()
+    val currentRoute = currentBackStack?.destination?.route
+
+    val user by userViewModel.currentUser.collectAsState()
+    val onboardingCompleted by userViewModel.isOnboardingCompleted.collectAsState()
+
+    // 🚀 Immer Home als Startscreen
+    val startDestination = HomeRoute
+
+    // 🚀 Nachgeladenes Routing für Onboarding
+    LaunchedEffect(user, onboardingCompleted) {
+        if (user != null && !onboardingCompleted) {
+            navController.navigate(OnboardingRoute) {
+                popUpTo(HomeRoute::class.qualifiedName!!) { inclusive = false }
+                launchSingleTop = true
+            }
+        }
+    }
+
+    val isMainScreen = currentRoute in listOf(
+        HomeRoute::class.qualifiedName,
+        FavoritesRoute::class.qualifiedName,
+        ProfileRoute::class.qualifiedName
+    )
+
+    val topBarTitle = when (currentBackStack?.destination?.route) {
+        HomeRoute::class.qualifiedName -> "GameVault"
+        FavoritesRoute::class.qualifiedName -> "Favoriten"
+        ProfileRoute::class.qualifiedName -> "Profil"
+        LoginRoute::class.qualifiedName -> "Login"
+        RegisterRoute::class.qualifiedName -> "Registrieren"
+        OnboardingRoute::class.qualifiedName -> "Onboarding"
+        else -> "GameVault"
+    }
+
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text(topBarTitle) },
+                navigationIcon = {
+                    if (!isMainScreen) {
+                        IconButton(onClick = { navController.popBackStack() }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück")
+                        }
+                    }
+                },
+                actions = {
+                    if (isMainScreen && currentRoute != ProfileRoute::class.qualifiedName) {
+                        IconButton(onClick = { navController.navigate(ProfileRoute) }) {
+                            Icon(Icons.Default.Person, contentDescription = "Profil")
+                        }
+                    }
+                }
+            )
+        },
+        bottomBar = {
+            BottomAppBar(
+                containerColor = Color.Transparent,
+                tonalElevation = 0.dp
+            ) {
+                val homeSelected = currentRoute == HomeRoute::class.qualifiedName
+                val favoritesSelected = currentRoute == FavoritesRoute::class.qualifiedName
+                val profileSelected = currentRoute == ProfileRoute::class.qualifiedName
+
+                IconButton(
+                    onClick = {
+                        navController.navigate(HomeRoute) {
+                            popUpTo(navController.graph.findStartDestination().id) { inclusive = false }
+                            launchSingleTop = true
+                        }
+                    },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        Icons.Default.Home,
+                        contentDescription = "Home",
+                        tint = if (homeSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                IconButton(
+                    onClick = {
+                        navController.navigate(FavoritesRoute) {
+                            popUpTo(navController.graph.findStartDestination().id) { inclusive = false }
+                            launchSingleTop = true
+                        }
+                    },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        Icons.Default.Favorite,
+                        contentDescription = "Favoriten",
+                        tint = if (favoritesSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                IconButton(
+                    onClick = {
+                        navController.navigate(ProfileRoute) {
+                            popUpTo(navController.graph.findStartDestination().id) { inclusive = false }
+                            launchSingleTop = true
+                        }
+                    },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        Icons.Default.Person,
+                        contentDescription = "Profil",
+                        tint = if (profileSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        },
+        modifier = Modifier.fillMaxSize()
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = startDestination,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable<ProfileRoute> {
+                ProfileScreen(
+                    viewModel = userViewModel,
+                    onLoginClick = { navController.navigate(LoginRoute) },
+                    onRegisterClick = { navController.navigate(RegisterRoute) }
+                )
+            }
+            composable<LoginRoute> {
+                LoginScreen(
+                    viewModel = userViewModel,
+                    onLoginSuccess = {
+                        if (userViewModel.isOnboardingCompleted.value) {
+                            navController.navigate(HomeRoute) {
+                                popUpTo(ProfileRoute::class.qualifiedName!!) { inclusive = true }
+                            }
+                        } else {
+                            navController.navigate(OnboardingRoute) {
+                                popUpTo(ProfileRoute::class.qualifiedName!!) { inclusive = true }
+                            }
+                        }
+                    }
+                )
+            }
+            composable<RegisterRoute> {
+                RegisterScreen(
+                    viewModel = userViewModel,
+                    onRegisterSuccess = {
+                        navController.navigate(OnboardingRoute) {
+                            popUpTo(LoginRoute::class.qualifiedName!!)
+                        }
+                    }
+                )
+            }
+            composable<OnboardingRoute> {
+                OnboardingScreen(
+                    userViewModel = userViewModel,
+                    onboardingViewModel = onboardingViewModel,
+                    onOnboardingComplete = {
+                        navController.navigate(HomeRoute) {
+                            popUpTo(navController.graph.id) { inclusive = true }
+                        }
+                    }
+                )
+            }
+            composable<HomeRoute> {
+                HomeScreen(
+                    viewModel = homeViewModel,
+                    userViewModel = userViewModel,
+                    onGameClick = { gameId ->
+                        navController.navigate(GameDetailRoute(gameId))
+                    }
+                )
+            }
+            composable<GameDetailRoute> {
+                GameDetailScreen(
+                    onGameSeriesClick = { gameId ->
+                        navController.navigate(GameDetailRoute(gameId))
+                    },
+                    userViewModel = userViewModel
+                )
+            }
+            composable<FavoritesRoute> {
+                FavoritesScreen(
+                    viewModel = userViewModel,
+                    onGameClick = { gameId ->
+                        navController.navigate(GameDetailRoute(gameId))
+                    }
+                )
+            }
+        }
+    }
+}
