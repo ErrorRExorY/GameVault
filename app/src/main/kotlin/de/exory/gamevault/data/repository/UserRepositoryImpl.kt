@@ -1,5 +1,15 @@
 package de.exory.gamevault.data.repository
 
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.os.Build
+import androidx.annotation.RequiresApi
+import androidx.annotation.RequiresPermission
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.workDataOf
+import com.firebase.ui.auth.AuthUI.getApplicationContext
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.FieldValue
@@ -9,17 +19,27 @@ import de.exory.gamevault.data.model.Game
 import de.exory.gamevault.data.model.OnboardingData
 import de.exory.gamevault.data.model.ParentPlatformWrapper
 import de.exory.gamevault.data.model.PlatformShort
+import de.exory.gamevault.data.model.WatchListEntry
+import de.exory.gamevault.util.NotificationHelper
+import de.exory.gamevault.util.ReleaseReminderWorker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.tasks.await
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.concurrent.TimeUnit
 import kotlin.collections.get
 import kotlin.coroutines.resumeWithException
 
 class UserRepositoryImpl(
-    private val externalScope: CoroutineScope
+    private val externalScope: CoroutineScope,
+    private val context: Context,
+    private val workManager: WorkManager,
+    private val notificationHelper: NotificationHelper
 ) : UserRepository {
 
     private val firestore = FirebaseFirestore.getInstance()
@@ -49,6 +69,9 @@ class UserRepositoryImpl(
 
     private val _favoriteGames = MutableStateFlow<List<Game>>(emptyList())
     override val favoriteGames: StateFlow<List<Game>> = _favoriteGames.asStateFlow()
+
+    private val _watchList = MutableStateFlow<List<WatchListEntry>>(emptyList())
+    override val watchList: StateFlow<List<WatchListEntry>> = _watchList.asStateFlow()
 
     init {
         auth.addAuthStateListener { firebaseAuth ->
@@ -126,6 +149,16 @@ class UserRepositoryImpl(
                     (rawList as List<HashMap<String, Any>>).map { mapToGame(it) }
                 } else emptyList()
             }
+            usersCollection.document(uid)
+                .collection("watchlist")
+                .addSnapshotListener { snapshot, _ ->
+                    if (snapshot != null) {
+                        val entries = snapshot.documents.mapNotNull { doc ->
+                            doc.toObject(WatchListEntry::class.java)
+                        }
+                        _watchList.value = entries
+                    }
+                }
         }
     }
 
@@ -187,4 +220,55 @@ class UserRepositoryImpl(
         _authError.value = null
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
+    @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
+    @SuppressLint("RestrictedApi")
+    override suspend fun addToWatchList(game: Game, releaseDate: String) {
+        val uid = auth.currentUser?.uid ?: return
+        val docRef = firestore.collection("users").document(uid)
+            .collection("watchlist").document(game.id.toString())
+
+        val entry = mapOf(
+            "gameId" to game.id,
+            "name" to game.name,
+            "releaseDate" to game.released,
+            "backgroundImage" to game.backgroundImage,
+            "createdAt" to System.currentTimeMillis()
+        )
+
+        docRef.set(entry).await()
+
+        val context = getApplicationContext()
+        NotificationHelper(context).showNotification(
+            "Watchlist Reminder",
+            "Reminder für ${game.name} am $releaseDate erstellt",
+            game.id
+        )
+
+        val formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+        val localDate = LocalDate.parse(releaseDate, formatter)
+        val triggerTime = localDate.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+        val delay = triggerTime - System.currentTimeMillis()
+        if (delay > 0) {
+            val workRequest = OneTimeWorkRequestBuilder<ReleaseReminderWorker>()
+                .setInitialDelay(delay, TimeUnit.MILLISECONDS)
+                .setInputData(
+                    workDataOf(
+                        "gameName" to game.name,
+                        "releaseDate" to releaseDate,
+                        "gameId" to game.id
+                    )
+                )
+                .build()
+
+            WorkManager.getInstance(context).enqueue(workRequest)
+        }
+    }
+
+    override suspend fun removeFromWatchList(gameId: Int) {
+        val uid = auth.currentUser?.uid ?: return
+        firestore.collection("users").document(uid)
+            .collection("watchlist").document(gameId.toString()).delete().await()
+    }
 }

@@ -24,7 +24,6 @@ import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
 import androidx.compose.ui.unit.dp
 import de.exory.gamevault.ui.components.GameCard
 import de.exory.gamevault.ui.viewmodel.UserViewModel
-import de.exory.gamevault.ui.viewmodel.WatchListViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -33,11 +32,10 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun WatchlistScreen(
     viewModel: UserViewModel,
-    watchListViewModel: WatchListViewModel,
     onGameClick: (Int) -> Unit
 ) {
     val favoriteGames by viewModel.favoriteGames.collectAsState()
-    val watchlist by watchListViewModel.watchList.collectAsState()
+    val watchlist by viewModel.watchList.collectAsState()
     val watchlistGames = favoriteGames.filter { game ->
         watchlist.any { it.gameId == game.id }
     }
@@ -68,13 +66,13 @@ fun WatchlistScreen(
                             onBellClick = {
                                 val isWatched = watchlist.any { it.gameId == game.id }
                                 if (isWatched) {
-                                    watchListViewModel.removeFromWatchList(game.id)
+                                    viewModel.removeFromWatchList(game.id)
                                 } else {
                                     val releaseDate = game.released?.let {
                                         val localDate = LocalDate.parse(it)
                                         localDate.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
                                     } ?: ""
-                                    watchListViewModel.addToWatchList(game, releaseDate)
+                                    viewModel.addToWatchList(game, releaseDate)
                                 }
                             },
                             isWatched = true,

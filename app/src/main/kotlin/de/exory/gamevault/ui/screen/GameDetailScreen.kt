@@ -26,8 +26,6 @@ import coil3.compose.AsyncImage
 import de.exory.gamevault.ui.components.GameCard
 import de.exory.gamevault.ui.viewmodel.GameDetailViewModel
 import de.exory.gamevault.ui.viewmodel.UserViewModel
-import de.exory.gamevault.ui.viewmodel.WatchListViewModel
-import kotlinx.coroutines.flow.toList
 import org.koin.androidx.compose.koinViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -37,7 +35,6 @@ import java.time.format.DateTimeFormatter
 fun GameDetailScreen(
     viewModel: GameDetailViewModel = koinViewModel(),
     userViewModel: UserViewModel,
-    watchListViewModel: WatchListViewModel,
     onGameSeriesClick: (Int) -> Unit,
 ) {
     val favoriteGames by userViewModel.favoriteGames.collectAsState()
@@ -157,7 +154,7 @@ fun GameDetailScreen(
                                 contentPadding = PaddingValues(horizontal = 16.dp)
                             ) {
                                 items(viewModel.gameSeries) { series ->
-                                    val isWatched = watchListViewModel.watchList.collectAsState().value.any { it.gameId == series.id }
+                                    val isWatched = userViewModel.watchList.collectAsState().value.any { it.gameId == series.id }
 
                                     GameCard(
                                         game = series,
@@ -167,13 +164,13 @@ fun GameDetailScreen(
                                         isWatched = isWatched,
                                         onBellClick = {
                                             if (isWatched) {
-                                                watchListViewModel.removeFromWatchList(series.id)
+                                                userViewModel.removeFromWatchList(series.id)
                                             } else {
                                                 val releaseDate = series.released?.let {
                                                     val localDate = LocalDate.parse(it)
                                                     localDate.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
                                                 } ?: ""
-                                                watchListViewModel.addToWatchList(series, releaseDate)
+                                                userViewModel.addToWatchList(series, releaseDate)
                                             }
                                         },
                                         modifier = Modifier.width(160.dp)

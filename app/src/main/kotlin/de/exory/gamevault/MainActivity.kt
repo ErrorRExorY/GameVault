@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.core.app.ActivityCompat
 import com.google.firebase.messaging.FirebaseMessaging
 import de.exory.gamevault.ui.AppStart
 import de.exory.gamevault.ui.theme.GameVaultTheme
@@ -29,7 +30,7 @@ class MainActivity : ComponentActivity() {
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val gameIdFromNotification: Int? = intent.getStringExtra("gameId")?.toIntOrNull()
+        val gameId = intent?.getIntExtra("gameId", -1).takeIf { it != -1 }
         FirebaseMessaging.getInstance().subscribeToTopic("all")
 //        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
 //            if (task.isSuccessful) {
@@ -49,10 +50,10 @@ class MainActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.background
                 ) {
                     AppStart(
-                        initialGameId = gameIdFromNotification,
                         onRequestNotificationPermission = { permission ->
-                            requestPermissionLauncher.launch(permission)
-                        }
+                            ActivityCompat.requestPermissions(this, arrayOf(permission), 0)
+                        },
+                        gameId = gameId
                     )
                 }
             }

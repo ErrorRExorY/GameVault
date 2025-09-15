@@ -2,11 +2,11 @@
 **Dein Radar für unentdeckte Gaming-Perlen.**
 
 GameVault ist eine App für alle Gaming-Enthusiasten, die abseits des Mainstreams nach besonderen Spielerlebnissen suchen.  
-Sie hilft dir dabei, spannende Indie-Spiele zu entdecken, den Überblick über kommende Veröffentlichungen zu behalten und deine persönliche Wunschliste zu verwalten.
+Sie hilft dir dabei, spannende Spiele zu entdecken, den Überblick über kommende Veröffentlichungen zu behalten und deine persönliche Wunschliste zu verwalten.
 
 Die App richtet sich an Gamer, die von der Flut an Neuerscheinungen auf großen Plattformen überfordert sind und gezielt nach kreativen und innovativen Titeln suchen.  
-GameVault löst das Problem, hochwertige Indie-Spiele zu finden, die oft im Marketing-Lärm der großen Blockbuster untergehen.  
-Im Gegensatz zu allgemeinen Game-Datenbanken legt unsere App den Fokus ausschließlich auf die Indie-Szene und bietet eine kuratierte und übersichtliche Erfahrung.
+GameVault löst das Problem, hochwertige Spiele zu finden, die oft im Marketing-Lärm der großen Blockbuster untergehen.  
+Im Gegensatz zu allgemeinen Game-Datenbanken legt unsere App den Fokus ausschließlich auf die Gaming-Szene und bietet eine kuratierte und übersichtliche Erfahrung.
 
 ---
 
@@ -14,10 +14,11 @@ Im Gegensatz zu allgemeinen Game-Datenbanken legt unsere App den Fokus ausschlie
 Hier sind einige Screenshots der App, die die wichtigsten Ansichten zeigen:
 
 <p>
-  <img src="./img/screen1.png" width="200" alt="Screenshot der Hauptansicht mit Spielelisten"></br>
-  <img src="./img/screen2.png" width="200" alt="Screenshot der Detailansicht eines Spiels"></br>
-  <img src="./img/screen3.png" width="200" alt="Screenshot der persönlichen Watchlist">
+  <img src="./img/screen1.png" width="200" style="display: inline-block; margin-right: 10px;" alt="Screenshot der Hauptansicht mit Spielelisten">
+  <img src="./img/screen2.png" width="200" style="display: inline-block; margin-right: 10px;" alt="Screenshot der Detailansicht eines Spiels">
+  <img src="./img/screen3.png" width="200" style="display: inline-block;" alt="Screenshot der persönlichen Watchlist">
 </p>
+
 
 ---
 
@@ -25,9 +26,9 @@ Hier sind einige Screenshots der App, die die wichtigsten Ansichten zeigen:
 - [x] Durchsuchen von Listen mit neuen und beliebten Spielen
 - [x] Suchfunktion mit Filtern (z.B. nach Genre, Plattform)
 - [x] Detailansicht für jedes Spiel mit Beschreibung, Screenshots, Trailern und Release-Datum
-- [ ] Hinzufügen und Entfernen von Spielen zu einer persönlichen Watchlist
-- [ ] Anzeige von News und Artikeln rund um die Indie-Szene
-- [ ] Push-Notifications, wenn ein Spiel auf der Watchlist veröffentlicht wird
+- [x] Hinzufügen und Entfernen von Spielen zu einer persönlichen Watchlist
+- [ ] Anzeige von News und Artikeln rund um die Gaming Szene
+- [x] Push-Notifications, wenn ein Spiel auf der Watchlist veröffentlicht wird
 - [ ] Cache Integrieren sodass nicht immer erst die API gerufen werden muss
 
 ---

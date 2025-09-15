@@ -24,7 +24,6 @@ import de.exory.gamevault.ui.components.MultiSelectDropDownGenres
 import de.exory.gamevault.ui.components.MultiSelectDropDownPlatforms
 import de.exory.gamevault.ui.viewmodel.HomeViewModel
 import de.exory.gamevault.ui.viewmodel.UserViewModel
-import de.exory.gamevault.ui.viewmodel.WatchListViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -33,7 +32,6 @@ import java.time.format.DateTimeFormatter
 fun HomeScreen(
     viewModel: HomeViewModel,
     userViewModel: UserViewModel,
-    watchListViewModel: WatchListViewModel,
     onGameClick: (Int) -> Unit
 ) {
     val searchQuery by viewModel.searchQuery.collectAsState()
@@ -46,7 +44,7 @@ fun HomeScreen(
     val error by viewModel.error.collectAsState()
 
     val favoriteGames by userViewModel.favoriteGames.collectAsState()
-    val watchList by watchListViewModel.watchList.collectAsState()
+    val watchList by userViewModel.watchList.collectAsState()
 
     val keyboardController = LocalSoftwareKeyboardController.current
     var showAdvancedSearch by remember { mutableStateOf(false) }
@@ -115,7 +113,7 @@ fun HomeScreen(
             else -> {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(games) { game ->
-                        val isWatched = watchListViewModel.watchList.collectAsState().value.any { it.gameId == game.id }
+                        val isWatched = userViewModel.watchList.collectAsState().value.any { it.gameId == game.id }
 
                         GameCard(
                             game = game,
@@ -125,13 +123,13 @@ fun HomeScreen(
                             onFavoriteClick = { userViewModel.toggleFavoriteGame(game) },
                             onBellClick = {
                                 if (isWatched) {
-                                    watchListViewModel.removeFromWatchList(game.id)
+                                    userViewModel.removeFromWatchList(game.id)
                                 } else {
                                     val releaseDate = game.released?.let {
                                         val localDate = LocalDate.parse(it)
                                         localDate.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
                                     } ?: ""
-                                    watchListViewModel.addToWatchList(game, releaseDate)
+                                    userViewModel.addToWatchList(game, releaseDate)
                                 }
                             },
                             modifier = Modifier

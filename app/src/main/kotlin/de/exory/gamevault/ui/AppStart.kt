@@ -2,6 +2,7 @@ package de.exory.gamevault.ui
 
 import android.Manifest
 import android.os.Build
+import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -15,6 +16,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.*
@@ -25,21 +29,20 @@ import de.exory.gamevault.ui.viewmodel.HomeViewModel
 import de.exory.gamevault.ui.viewmodel.IntentViewModel
 import de.exory.gamevault.ui.viewmodel.OnboardingViewModel
 import de.exory.gamevault.ui.viewmodel.UserViewModel
-import de.exory.gamevault.ui.viewmodel.WatchListViewModel
 import org.koin.androidx.compose.koinViewModel
+import de.exory.gamevault.R
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppStart(
     onRequestNotificationPermission: (String) -> Unit,
-    initialGameId: Int?,
+    gameId: Int?,
 ) {
     val userViewModel: UserViewModel = koinViewModel()
     val onboardingViewModel: OnboardingViewModel = koinViewModel()
     val homeViewModel: HomeViewModel = koinViewModel()
     val intentViewModel: IntentViewModel = koinViewModel()
-    val watchListViewModel: WatchListViewModel = koinViewModel()
     val communityViewModel: CommunityViewModel = koinViewModel()
 
     val navController = rememberNavController()
@@ -62,8 +65,9 @@ fun AppStart(
         if (requestPermissionEvent) {
             onRequestNotificationPermission(Manifest.permission.POST_NOTIFICATIONS)
         }
-        initialGameId?.let { id ->
-            navController.navigate(GameDetailRoute(gameId=id))
+        gameId?.let { gameId ->
+            Log.e("Game Deeplink:", gameId.toString())
+            navController.navigate(GameDetailRoute(gameId))
         }
 
     }
@@ -172,7 +176,7 @@ fun AppStart(
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(
-                        Icons.Filled.Notifications,
+                        painter = painterResource(id = R.drawable.groups),
                         contentDescription = "Community",
                         tint = if (watchlistSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                     )
@@ -254,7 +258,6 @@ fun AppStart(
                     onGameClick = { gameId ->
                         navController.navigate(GameDetailRoute(gameId))
                     },
-                    watchListViewModel = watchListViewModel
                 )
             }
             composable<GameDetailRoute> {
@@ -262,17 +265,15 @@ fun AppStart(
                     onGameSeriesClick = { gameId ->
                         navController.navigate(GameDetailRoute(gameId))
                     },
-                    userViewModel = userViewModel,
-                    watchListViewModel = watchListViewModel
-                )
+                    userViewModel = userViewModel
+                 )
             }
             composable<FavoritesRoute> {
                 FavoritesScreen(
                     viewModel = userViewModel,
                     onGameClick = { gameId ->
                         navController.navigate(GameDetailRoute(gameId))
-                    },
-                    watchListViewModel = watchListViewModel
+                    }
                 )
             }
             composable<WatchlistRoute> {
@@ -281,7 +282,6 @@ fun AppStart(
                     onGameClick = { gameId ->
                         navController.navigate(GameDetailRoute(gameId))
                     },
-                    watchListViewModel = watchListViewModel
                 )
             }
             composable<CommunityRoute> {

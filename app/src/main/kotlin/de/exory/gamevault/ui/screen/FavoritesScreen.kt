@@ -1,5 +1,6 @@
 package de.exory.gamevault.ui.screen
 
+import android.annotation.SuppressLint
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
@@ -24,16 +25,15 @@ import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
 import androidx.compose.ui.unit.dp
 import de.exory.gamevault.ui.components.GameCard
 import de.exory.gamevault.ui.viewmodel.UserViewModel
-import de.exory.gamevault.ui.viewmodel.WatchListViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
+@SuppressLint("SuspiciousIndentation")
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FavoritesScreen(
     viewModel: UserViewModel,
-    watchListViewModel: WatchListViewModel,
     onGameClick: (Int) -> Unit
 ) {
     val favoriteGames by viewModel.favoriteGames.collectAsState()
@@ -55,7 +55,7 @@ fun FavoritesScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(favoriteGames) { game ->
-                        val isWatched = watchListViewModel.watchList.collectAsState().value.any { it.gameId == game.id }
+                        val isWatched = viewModel.watchList.collectAsState().value.any { it.gameId == game.id }
                         GameCard(
                             game = game,
                             isFavorite = true,
@@ -63,13 +63,13 @@ fun FavoritesScreen(
                             onFavoriteClick = { viewModel.toggleFavoriteGame(game) },
                             onBellClick = {
                                 if (isWatched) {
-                                    watchListViewModel.removeFromWatchList(game.id)
+                                    viewModel.removeFromWatchList(game.id)
                                 } else {
                                     val releaseDate = game.released?.let {
                                         val localDate = LocalDate.parse(it)
                                         localDate.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
                                     } ?: ""
-                                    watchListViewModel.addToWatchList(game, releaseDate)
+                                    viewModel.addToWatchList(game, releaseDate)
                                 }
                             },
                             isWatched = isWatched,

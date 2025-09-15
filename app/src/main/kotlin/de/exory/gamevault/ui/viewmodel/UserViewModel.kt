@@ -20,6 +20,7 @@ class UserViewModel(private val repository: UserRepository) : ViewModel() {
     val authError = repository.authError
     val isOnboardingCompleted = repository.isOnboardingCompleted
     val favoriteGames = repository.favoriteGames
+    val watchList = repository.watchList
 
     var errorMessage by mutableStateOf<String?>(null)
         private set
@@ -54,6 +55,14 @@ class UserViewModel(private val repository: UserRepository) : ViewModel() {
 
     fun clearAuthError() = viewModelScope.launch {
         repository.clearAuthError()
+    }
+
+    fun addToWatchList(game: Game, releaseDate: String) = viewModelScope.launch {
+        repository.addToWatchList(game, releaseDate)
+    }
+
+    fun removeFromWatchList(gameId: Int) = viewModelScope.launch {
+        repository.removeFromWatchList(gameId)
     }
 
 //    fun updateGamertag(platform: String, index: Int, newTag: String) = viewModelScope.launch {
