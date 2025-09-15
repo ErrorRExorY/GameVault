@@ -70,9 +70,7 @@ fun OnboardingScreen(
                 selectedItems = selectedPlatforms,
                 onSelectionChanged = { newSelection ->
                     selectedPlatforms = newSelection
-                    // Entferne Infos für nicht mehr ausgewählte Plattformen
                     platformInfos.keys.retainAll(newSelection.map { it.name })
-                    // Stelle sicher, dass neu ausgewählte Plattformen einen Eintrag haben
                     newSelection.forEach { platform ->
                         platformInfos.putIfAbsent(platform.name, PlatformInfo())
                     }

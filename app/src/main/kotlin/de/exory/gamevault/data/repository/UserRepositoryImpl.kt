@@ -4,17 +4,18 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.messaging.FirebaseMessaging
 import de.exory.gamevault.data.model.Game
 import de.exory.gamevault.data.model.OnboardingData
 import de.exory.gamevault.data.model.ParentPlatformWrapper
 import de.exory.gamevault.data.model.PlatformShort
-import de.exory.gamevault.data.model.User
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.tasks.await
+import kotlin.collections.get
 import kotlin.coroutines.resumeWithException
 
 class UserRepositoryImpl(
@@ -67,33 +68,44 @@ class UserRepositoryImpl(
         _favoriteGames.value = emptyList()
     }
 
-    override suspend fun login(email: String, password: String) = suspendCancellableCoroutine<Unit> { cont ->
-        _authError.value = null
-        auth.signInWithEmailAndPassword(email, password)
-            .addOnSuccessListener { cont.resume(Unit) {} }
-            .addOnFailureListener { cont.resumeWithException(it) }
-    }
+    override suspend fun login(email: String, password: String) =
+        suspendCancellableCoroutine<Unit> { cont ->
+            _authError.value = null
+            auth.signInWithEmailAndPassword(email, password)
+                .addOnSuccessListener { result ->
+                    cont.resume(Unit) {}
+                    result.user?.let { user ->
+                        FirebaseMessaging.getInstance().token
+                            .addOnSuccessListener { token ->
+                                usersCollection.document(user.uid)
+                                    .update("fcmToken", token)
+                            }
+                    }
+                }
+                .addOnFailureListener { cont.resumeWithException(it) }
+        }
 
-    override suspend fun register(email: String, password: String, username: String) = suspendCancellableCoroutine<Unit> { cont ->
-        _authError.value = null
-        auth.createUserWithEmailAndPassword(email, password)
-            .addOnSuccessListener { result ->
-                result.user?.let { user ->
-                    val userData = hashMapOf(
-                        "uid" to user.uid,
-                        "email" to user.email,
-                        "createdAt" to System.currentTimeMillis(),
-                        "displayName" to username,
-                        "isPremium" to false,
-                        "onboardingCompleted" to false
-                    )
-                    usersCollection.document(user.uid).set(userData)
-                        .addOnSuccessListener { cont.resume(Unit) {} }
-                        .addOnFailureListener { cont.resumeWithException(it) }
-                } ?: cont.resumeWithException(Exception("User ist null nach Registrierung"))
-            }
-            .addOnFailureListener { cont.resumeWithException(it) }
-    }
+    override suspend fun register(email: String, password: String, username: String) =
+        suspendCancellableCoroutine<Unit> { cont ->
+            _authError.value = null
+            auth.createUserWithEmailAndPassword(email, password)
+                .addOnSuccessListener { result ->
+                    result.user?.let { user ->
+                        val userData = hashMapOf(
+                            "uid" to user.uid,
+                            "email" to user.email,
+                            "createdAt" to System.currentTimeMillis(),
+                            "displayName" to username,
+                            "isPremium" to false,
+                            "onboardingCompleted" to false
+                        )
+                        usersCollection.document(user.uid).set(userData)
+                            .addOnSuccessListener { cont.resume(Unit) {} }
+                            .addOnFailureListener { cont.resumeWithException(it) }
+                    } ?: cont.resumeWithException(Exception("User ist null nach Registrierung"))
+                }
+                .addOnFailureListener { cont.resumeWithException(it) }
+        }
 
     override suspend fun logout() {
         auth.signOut()
@@ -132,6 +144,7 @@ class UserRepositoryImpl(
             name = map["name"] as? String ?: "",
             backgroundImage = map["backgroundImage"] as? String,
             metacritic = (map["metacritic"] as? Long)?.toInt(),
+            released = map["released"] as? String,
             parentPlatforms = mappedPlatforms
         )
     }

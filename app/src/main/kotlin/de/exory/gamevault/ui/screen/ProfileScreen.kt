@@ -34,11 +34,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import de.exory.gamevault.ui.components.ProfileInfoRow
+import de.exory.gamevault.ui.viewmodel.IntentViewModel
 import de.exory.gamevault.ui.viewmodel.UserViewModel
 
 @Composable
 fun ProfileScreen(
     viewModel: UserViewModel,
+    intentViewModel: IntentViewModel,
     onLoginClick: () -> Unit,
     onRegisterClick: () -> Unit
 ) {
@@ -46,6 +48,7 @@ fun ProfileScreen(
     val displayName by viewModel.displayName.collectAsState()
     val email by viewModel.email.collectAsState()
     val isPremium by viewModel.isPremium.collectAsState()
+    val isPermissionGranted by intentViewModel.permissionGranted.collectAsState()
 
     Box(
         modifier = Modifier
@@ -109,6 +112,16 @@ fun ProfileScreen(
                         ProfileInfoRow(icon = Icons.Default.Star, label = "Premium-Status", value = premiumStatus)
                     }
                 }
+                Button(
+                    onClick = { intentViewModel.requestPermission() },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        if (isPermissionGranted) "Benachrichtigungen erlaubt"
+                        else "Benachrichtigungen erlauben"
+                    )
+                }
+
 
 //                user.platforms.forEach { (platform, info) ->
 //                    Card(

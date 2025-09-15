@@ -30,7 +30,7 @@ class GameDetailViewModel(
     val rating = MutableStateFlow<Double?>(null)
     val esrbRating = MutableStateFlow<String?>(null)
     val alternativeNames = MutableStateFlow<List<String>>(emptyList())
-    val publishers = MutableStateFlow<List<String>>(emptyList())
+    var publishers by mutableStateOf(listOf<Developer>())
     var developers by mutableStateOf(listOf<GameDeveloper>())
     var gameSeries by mutableStateOf(listOf<Game>())
 
@@ -62,7 +62,8 @@ class GameDetailViewModel(
                 rating.value = gameDetails.rating.takeIf { it > 0 }
                 esrbRating.value = gameDetails.esrbRating?.name
                 alternativeNames.value = gameDetails.alternativeNames
-                publishers.value = gameDetails.addedByStatus.keys.toList()
+                publishers = gameDetails.developers.toList()
+
 
             } catch (e: Exception) {
                 error.value = "Details konnten nicht geladen werden."

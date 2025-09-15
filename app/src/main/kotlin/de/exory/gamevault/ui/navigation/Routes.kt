@@ -8,6 +8,9 @@ object HomeRoute
 object FavoritesRoute
 
 @Serializable
+object WatchlistRoute
+
+@Serializable
 object ProfileRoute
 
 @Serializable
@@ -21,3 +24,6 @@ object OnboardingRoute
 
 @Serializable
 data class GameDetailRoute(val gameId: Int)
+
+@Serializable
+object CommunityRoute

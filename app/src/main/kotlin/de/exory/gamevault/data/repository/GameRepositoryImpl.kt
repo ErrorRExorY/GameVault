@@ -1,5 +1,6 @@
 package de.exory.gamevault.data.repository
 
+import android.util.Log
 import de.exory.gamevault.BuildConfig
 import de.exory.gamevault.data.model.*
 import de.exory.gamevault.data.remote.ApiService
@@ -24,7 +25,9 @@ class GameRepositoryImpl(private val apiService: ApiService) : GameRepository {
     }
 
     override suspend fun getGameDetails(id: Int): GameDetails {
-        return apiService.getGameDetails(id, BuildConfig.API_KEY)
+        val details = apiService.getGameDetails(id, BuildConfig.API_KEY)
+        Log.d("GameRepository", "GameDetails für ID $id: $details")
+        return details
     }
 
     override suspend fun getGameScreenshots(id: Int): List<ScreenShot> {

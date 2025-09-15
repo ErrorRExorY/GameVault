@@ -2,12 +2,15 @@ package de.exory.gamevault.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,6 +31,8 @@ fun GameCard(
     onClick: () -> Unit,
     onFavoriteClick: () -> Unit,
     isFavorite: Boolean,
+    onBellClick: () -> Unit,
+    isWatched: Boolean,
     modifier: Modifier
 ) {
     Card(
@@ -44,15 +49,23 @@ fun GameCard(
                         .height(180.dp),
                     contentScale = ContentScale.Crop
                 )
-                IconButton(
-                    onClick = onFavoriteClick,
+                Row(
                     modifier = Modifier.align(Alignment.TopEnd)
                 ) {
-                    Icon(
-                        imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                        contentDescription = "Favorite",
-                        tint = if (isFavorite) Color.Red else Color.White
-                    )
+                    IconButton(onClick = onFavoriteClick) {
+                        Icon(
+                            imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                            contentDescription = "Favorite",
+                            tint = if (isFavorite) Color.Red else Color.White
+                        )
+                    }
+                    IconButton(onClick = onBellClick) {
+                        Icon(
+                            imageVector = if (isWatched) Icons.Filled.Notifications else Icons.Outlined.Notifications,
+                            contentDescription = "Watch",
+                            tint = if (isWatched) MaterialTheme.colorScheme.primary else Color.White
+                        )
+                    }
                 }
             }
 

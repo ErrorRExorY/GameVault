@@ -9,7 +9,8 @@ data class Game(
     @Json(name = "name") val name: String,
     @Json(name = "background_image") val backgroundImage: String?,
     @Json(name = "metacritic") val metacritic: Int?,
-    @Json(name = "parent_platforms") val parentPlatforms: List<ParentPlatformWrapper>?
+    @Json(name = "parent_platforms") val parentPlatforms: List<ParentPlatformWrapper>?,
+    @Json(name = "released") val released: String?,
 )
 
 @JsonClass(generateAdapter = true)

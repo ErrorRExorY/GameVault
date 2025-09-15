@@ -46,7 +46,9 @@ data class GameDetails(
     @Json(name = "additions_count") val additionsCount: Int?,
     @Json(name = "game_series_count") val gameSeriesCount: Int?,
     @Json(name = "esrb_rating") val esrbRating: EsrbRating?,
-    @Json(name = "platforms") val platforms: List<ParentPlatformWrapper> = emptyList()
+    @Json(name = "platforms") val platforms: List<ParentPlatformWrapper> = emptyList(),
+    @Json(name = "developers") val developers: List<Developer> = emptyList(),
+    // @Json(name = "developers") val publishers: List<Developer> = emptyList()
 )
 
 @JsonClass(generateAdapter = true)
@@ -62,4 +64,13 @@ data class RatingItem(
     @Json(name = "title") val title: String,
     @Json(name = "count") val count: Int,
     @Json(name = "percent") val percent: Double
+)
+
+@JsonClass(generateAdapter = true)
+data class Developer(
+    @Json(name = "id") val id: Int,
+    @Json(name = "slug") val slug: String,
+    @Json(name = "games_count") val gamesCount: Int,
+    @Json(name = "name") val name: String,
+    @Json(name = "image_background") val imageBackground: String,
 )
